@@ -1,0 +1,43 @@
+name: triple-strat
+
+on:
+  schedule:
+    # every 5 min from 00:00 to 15:59 UTC, Monday to Friday (Asia, London and Strat Claude 2 windows)
+    - cron: '*/5 0-15 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write            # needed to save live/state.json between runs
+
+concurrency:
+  group: triple-strat
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backtest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install yfinance matplotlib
+      - name: Fetch NQ bars
+        run: python live/fetch.py
+      - name: Run strategies and post alerts
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          DISCORD_MENTION: ${{ secrets.DISCORD_MENTION }}
+        run: node live/run.js --post
+      - name: Save state (sent alerts)
+        run: |
+          git config user.name "triple-strat-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add live/state.json
+          git diff --staged --quiet || (git commit -m "state" && git push)

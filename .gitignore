@@ -1,0 +1,5 @@
+node_modules/
+backtest/live/charts/
+backtest/live/nq*.json
+*.log
+.env
