@@ -2,8 +2,8 @@ name: triple-strat
 
 on:
   schedule:
-    # every 5 min from 00:00 to 15:59 UTC, Monday to Friday (Asia, London and Strat Claude 2 windows)
-    - cron: '*/5 0-15 * * 1-5'
+    # every 5 min, Monday to Friday (Asia, London, Strat Claude 2 and the evening recap)
+    - cron: '*/5 * * * 1-5'
   workflow_dispatch:
 
 permissions:
