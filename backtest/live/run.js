@@ -110,7 +110,7 @@ function strat2Status(nowT) {
   for (const b of bars) {
     const p = parts(b.t), key = `${p.year}-${p.month}-${p.day}`;
     if (!byDay.has(key)) byDay.set(key, []);
-    byDay.get(key).push({ ...b, min: Number(p.hour) * 60 + Number(p.minute), wd: p.weekday });
+    byDay.get(key).push({ ...b, min: (Number(p.hour) % 24) * 60 + Number(p.minute), wd: p.weekday });
   }
   const keys = [...byDay.keys()].sort();
   const rth = (k) => byDay.get(k).filter((b) => b.min >= 570 && b.min < 960);
@@ -209,7 +209,8 @@ if (s2.status === 'signal') {
 
 // ---------- daily recap: once per day, after 22h15 Paris, for the trading day that is ending ----------
 const pp = parisParts(NOW);
-const afterRecap = Number(pp.hour) > 22 || (Number(pp.hour) === 22 && Number(pp.minute) >= 15);
+const ppH = Number(pp.hour) % 24;
+const afterRecap = ppH > 22 || (ppH === 22 && Number(pp.minute) >= 15);
 if (afterRecap && today) {
   const lines = [], charts = [];
   let total = 0;
